@@ -849,7 +849,12 @@ function blocoFunil(d, metas){
      pessoa: quem faz duas experimentais aparecia duas vezes no meio e uma só
      no fim, e a taxa saía menor do que a realidade. As sessões continuam
      visíveis logo abaixo, como número de operação. */
-  const fdx = ((dados()||{}).detalhe||{}).funil_diagnostico || {};
+  /* 23/11/2026: o detalhe (agenda das experimentais e funil_diagnostico) e so do mes
+     corrente. Em mes fechado o funil usa os numeros do proprio mes: outubro mostrava as
+     8 pessoas de novembro em vez das 19 dele. */
+  const mesDoDetalhe = ((dados()||{}).meses||[]).reduce((a, m) => (m && m.mes > a) ? m.mes : a, '');
+  const doMesCorrente = d.mes === mesDoDetalhe;
+  const fdx = doMesCorrente ? (((dados()||{}).detalhe||{}).funil_diagnostico || {}) : {};
   /* 16/09/2026: a agenda traz aula ja marcada para os proximos dias (finalizada=false).
      Ela conta como agendada, mas nao e falta nem pessoa que "fez" a experimental.
      Quando a lista de sessoes do mes esta disponivel, tudo sai dela; senao cai no
@@ -861,7 +866,7 @@ function blocoFunil(d, metas){
   const exFalt = exMes ? exMes.filter(x=>x.falta) : null;
   const exFut  = exMes ? exMes.filter(x=>x.finalizada===false && !x.falta) : null;
   const pessoasExp = exReal ? new Set(exReal.map(pid)).size
-    : ((fdx.no_mes && fdx.no_mes.pessoas!=null) ? +fdx.no_mes.pessoas : (+d.realizadas||0));
+    : ((fdx.no_mes && fdx.no_mes.pessoas!=null) ? +fdx.no_mes.pessoas : (d.pessoasExp!=null ? +d.pessoasExp : (+d.realizadas||0)));
   const futuras = exFut ? exFut.length : (fdx.no_mes && fdx.no_mes.agendadas_futuras!=null ? +fdx.no_mes.agendadas_futuras : 0);
   const faltas  = exFalt ? exFalt.length : (fdx.no_mes && fdx.no_mes.faltas!=null ? +fdx.no_mes.faltas : null);
   const agendadasDadas = Math.max(0, (+d.agendadas||0) - futuras);
@@ -897,7 +902,7 @@ function blocoFunil(d, metas){
       + '</p>';
   }
 
-  const fd = ((dados()||{}).detalhe||{}).funil_diagnostico;
+  const fd = doMesCorrente ? ((dados()||{}).detalhe||{}).funil_diagnostico : null;
 
   if(fd && fd.no_mes){
     const sess = +fd.no_mes.agendadas||0, real = +fd.no_mes.realizadas||0, pes = pessoasExp;
